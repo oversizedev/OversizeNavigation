@@ -22,7 +22,15 @@ let localDependencies: [PackageDescription.Package.Dependency] = commonDependenc
     .package(name: "OversizeResources", path: "\(NSHomeDirectory())/Developer/Packages/OversizeResources"),
 ]
 
-let isLocalDev = FileManager.default.fileExists(atPath: "\(NSHomeDirectory())/Developer/Packages/OversizeCore")
+let localPackagesDirectory = URL(fileURLWithPath: NSHomeDirectory())
+    .appendingPathComponent("Developer/Packages", isDirectory: true)
+    .resolvingSymlinksInPath()
+let manifestParentDirectory = URL(fileURLWithPath: #filePath)
+    .deletingLastPathComponent()
+    .deletingLastPathComponent()
+    .resolvingSymlinksInPath()
+let isLocalDev = manifestParentDirectory.path == localPackagesDirectory.path
+    && FileManager.default.fileExists(atPath: localPackagesDirectory.appendingPathComponent("OversizeCore").path)
 let dependencies: [PackageDescription.Package.Dependency] = isLocalDev ? localDependencies : remoteDependencies
 
 let package = Package(
