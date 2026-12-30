@@ -37,19 +37,6 @@ view + `ViewModifier` file pair:
 
 All four share the same modifier surface: `.backButtonHidden()`, `.backConfirmationDialog()`.
 
-`Deprecated/` holds the previous generation of the same four (`NavigationLayoutView`,
-`NavigationListLayoutView`, `NavigationCoverLayoutView`, `NavigationListCoverLayoutView`).
-Keep them building, do not add to them, and route new work to the names above.
-
-They carry the same per-platform annotation OversizeUI puts on `LayoutView` and friends —
-`@available(iOS, introduced: 17.0, deprecated: 18.0, renamed: "NavigationLayout")`, one line per
-platform. Deprecating at the version where the replacement became available means the package,
-which still deploys to iOS 17, builds warning-free while a consumer on iOS 18 gets the fix-it.
-
-The fix-it is not a drop-in swap: the old views take `LayoutView.ScrollAction`
-(`(CGPoint, CGFloat)`) where the new ones take `(CGFloat, CGFloat)`, and the default background
-moved from `backgroundPrimary` to `backgroundSecondary`. Read the call site after applying it.
-
 ### Back Button
 
 Whether a layout installs its own back control, and which glyph it uses, is decided by
@@ -63,7 +50,7 @@ SwiftUI reports `isPresented == true` for a `NavigationSplitView` detail column,
 marks a stack rooting a column as presented. The policy therefore counts a navigator as presented
 only when it is also owned by a `ManagedPresentationView` (`owner == .presenter`), which is what a
 managed sheet or cover builds — `BackButtonPolicy.isPresentation(isPresented:owner:)` states it
-once and `init(navigator:…)` applies it, in the current layouts and the deprecated ones alike.
+once and `init(navigator:…)` applies it in every layout.
 Column and tab roots need no `.backButtonHidden()`; keep that modifier for a screen that draws its
 own leave control, such as a wizard with a Cancel of its own. A plain `.sheet` hosting a bare
 `ManagedNavigationStack` is a `.stack`-owned navigator and gets no Close — wrap it in
@@ -100,7 +87,7 @@ them and `Example/ExampleUITests` pins each one down:
   the assignment does not take on a scene-stored binding, so every cross-tab deep link dies silently.
 
 One more, outside this package but affecting anything hosting it: modifiers that read
-`UIApplication.shared` during view construction (`.screenSize` in OversizeUI's `coreServices()`)
+`UIApplication.shared` during view construction (such as OversizeUI's `\.safeAreaInsets` default)
 must be applied **below** `.presentationHUDRoot()`. Applied above the `ZStack` it creates, the
 accessibility tree stops being published — the app renders, but XCUITest sees no text and no buttons.
 
@@ -127,11 +114,11 @@ reference for the split.
 screen at the root of a sheet left identically under the first two because NavigatorUI's `back()`
 is `pop() || dismiss()`. They are now one `.navigationBack(_:to:completion:)` over
 `Models/NavigationExit.swift` (`.screen` / `.presentation` / `.allPresentations`), so the depth is
-stated at the call site instead of chosen by picking a name. The old two are `@available(deprecated)`
-shims forwarding to it. `NavigationExit.leave(on:)` holds the whole depth→operation mapping and is
-asserted directly in `Tests/OversizeNavigationTests/NavigationExitTests.swift`; keep it there rather
-than re-deriving it inside a modifier. A new modifier that splits one intent across several names
-belongs in this shape too.
+stated at the call site instead of chosen by picking a name. `NavigationExit.leave(on:)` holds the
+whole depth→operation mapping and is asserted directly in
+`Tests/OversizeNavigationTests/NavigationExitTests.swift`; keep it there rather than re-deriving it
+inside a modifier. A new modifier that splits one intent across several names belongs in this shape
+too.
 
 Several of these look like duplicates of NavigatorUI and are not: they are the facade. A method
 declared in another module's `extension View` cannot be called without importing that module, so
@@ -195,13 +182,8 @@ Custom alert types conform to `Alertable` (Identifiable + Equatable + Hashable).
 
 iOS < 26 uses custom `ArrowLeft` image from `Media.xcassets`. iOS 26+ uses `Image(systemName: "chevron.left")` / `"xmark"`. Always gate with `#available(iOS 26, *)` or `#if os(iOS)` where needed — existing code is the reference.
 
-Two availability floors, and they are not a mistake: the package deploys to iOS 17 / macOS 14 /
-tvOS 17 / watchOS 10 because that is what `Deprecated/` supports, while every current
-`Navigation*Layout` is annotated one major higher (iOS 18 / macOS 15 / tvOS 18 / watchOS 11 /
-visionOS 2) — the version where the OversizeUI layout it wraps became available. Do not "fix" the
-gap by raising the package floor; that would drop the deprecated layer that still has callers.
-visionOS is declared at 2.0 rather than 1.0 because OversizeUI itself starts there, and SwiftPM
-rejects a floor below a direct dependency's.
+The package deploys to iOS 18 / macOS 15 / tvOS 18 / watchOS 11 / visionOS 2, the same floor as
+OversizeUI: SwiftPM rejects a floor below a direct dependency's.
 
 ### macOS
 
@@ -259,7 +241,7 @@ bodies stay platform-free; only the helpers branch.
 
 ## File Organization
 
-- New layout type → new folder `NavigationXxxLayout/` with `NavigationXxxLayoutView.swift` + `NavigationXxxLayoutViewModifier.swift`
+- New layout type → new folder `NavigationXxxLayout/` with `NavigationXxxLayout.swift` + `NavigationXxxLayoutModifier.swift`
 - New navigation modifier → `ViewModifier/`
 - New enum config (Alert, HUD variant) → matching existing folder (`Alert/`, `HUD/`, `Models/`)
 - Tab protocols → `Tabs/`
