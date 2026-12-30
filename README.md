@@ -37,17 +37,13 @@ import OversizeNavigation
 
 ## Platform Support
 
-The package deploys to the floor of the deprecated layer; the current `Navigation*Layout` views
-require one major more, because that is where the OversizeUI layouts they wrap became available.
-visionOS is the exception — OversizeUI itself starts at visionOS 2, so both columns meet there.
-
-| Platform | Package floor | `Navigation*Layout` |
-|---|---|---|
-| iOS | 17.0+ | 18.0+ |
-| macOS | 14.0+ | 15.0+ |
-| tvOS | 17.0+ | 18.0+ |
-| watchOS | 10.0+ | 11.0+ |
-| visionOS | 2.0+ | 2.0+ |
+| Platform | Minimum |
+|---|---|
+| iOS | 18.0+ |
+| macOS | 15.0+ |
+| tvOS | 18.0+ |
+| watchOS | 11.0+ |
+| visionOS | 2.0+ |
 
 ### macOS notes
 
@@ -70,7 +66,7 @@ visionOS is the exception — OversizeUI itself starts at visionOS 2, so both co
 
 ## Navigation Layout Types
 
-### 1. NavigationLayoutView
+### 1. NavigationLayout
 
 The standard navigation layout perfect for general content views.
 
@@ -81,7 +77,7 @@ import OversizeNavigation
 struct ContentView: View {
     var body: some View {
         NavigationStack {
-            NavigationLayoutView("Home") {
+            NavigationLayout("Home") {
                 VStack(spacing: 20) {
                     Text("Welcome to the app!")
                     Button("Navigate") {
@@ -98,7 +94,7 @@ struct ContentView: View {
 #### With Custom Background
 
 ```swift
-NavigationLayoutView(
+NavigationLayout(
     "Custom Background",
     content: {
         Text("Content with custom background")
@@ -111,9 +107,9 @@ NavigationLayoutView(
 #### With Scroll Handling
 
 ```swift
-NavigationLayoutView(
+NavigationLayout(
     "Scrollable Content",
-    onScroll: { offset in
+    onScroll: { offset, _ in
         print("Scroll offset: \(offset)")
     }
 ) {
@@ -127,12 +123,12 @@ NavigationLayoutView(
 }
 ```
 
-### 2. NavigationListLayoutView
+### 2. NavigationListLayout
 
 Optimized layout for list-based interfaces with enhanced performance for large datasets.
 
 ```swift
-NavigationListLayoutView("User List") {
+NavigationListLayout("User List") {
     LazyVStack(spacing: 0) {
         ForEach(users, id: \.id) { user in
             UserRowView(user: user)
@@ -143,12 +139,12 @@ NavigationListLayoutView("User List") {
 }
 ```
 
-### 3. NavigationCoverLayoutView
+### 3. NavigationCoverLayout
 
 Hero/cover layout with parallax effects and customizable cover content.
 
 ```swift
-NavigationCoverLayoutView(
+NavigationCoverLayout(
     "Profile",
     coverHeight: 300
 ) {
@@ -172,7 +168,7 @@ NavigationCoverLayoutView(
 #### Cover Layout Styles
 
 ```swift
-NavigationCoverLayoutView("Parallax Cover", coverHeight: 350) {
+NavigationCoverLayout("Parallax Cover", coverHeight: 350) {
     ContentView()
 } cover: {
     CoverImageView()
@@ -192,7 +188,7 @@ Static cover (no parallax):
 
 #### Hide Back Button
 ```swift
-NavigationLayoutView("No Back Button") {
+NavigationLayout("No Back Button") {
     ContentView()
 }
 .backButtonHidden()
@@ -203,7 +199,7 @@ NavigationLayoutView("No Back Button") {
 Prevent accidental navigation with confirmation dialogs:
 
 ```swift
-NavigationLayoutView("Edit Profile") {
+NavigationLayout("Edit Profile") {
     ProfileEditView()
 }
 .backConfirmationDialog(.discard)  // Pre-built confirmation
@@ -212,7 +208,7 @@ NavigationLayoutView("Edit Profile") {
 #### Custom Confirmation Dialog
 
 ```swift
-NavigationLayoutView("Custom Form") {
+NavigationLayout("Custom Form") {
     FormView()
 }
 .backConfirmationDialog(
@@ -244,7 +240,7 @@ struct MyView: View {
     @State private var shouldNavigateBack = false
     
     var body: some View {
-        NavigationLayoutView("Settings") {
+        NavigationLayout("Settings") {
             VStack {
                 Button("Save & Exit") {
                     saveSettings()
@@ -274,7 +270,7 @@ struct ListView: View {
     @State private var selectedItem: Item?
     
     var body: some View {
-        NavigationLayoutView("Items") {
+        NavigationLayout("Items") {
             ForEach(items) { item in
                 Button(item.title) {
                     selectedItem = item
@@ -296,7 +292,7 @@ struct RootView: View {
         NavigationStack {
             ContentView()
         }
-        .naviagtionBarAppearenceConfiguration()
+        .navigationBarAppearanceConfiguration()
     }
 }
 ```
@@ -349,7 +345,7 @@ import OversizeNavigation
 struct MainApp: View {
     var body: some View {
         NavigationStack {
-            NavigationLayoutView("Main Menu") {
+            NavigationLayout("Main Menu") {
                 VStack(spacing: 20) {
                     NavigationLink("User Profile") {
                         ProfileView()
@@ -366,13 +362,13 @@ struct MainApp: View {
                 .padding()
             }
         }
-        .naviagtionBarAppearenceConfiguration()
+        .navigationBarAppearanceConfiguration()
     }
 }
 
 struct ProfileView: View {
     var body: some View {
-        NavigationCoverLayoutView(
+        NavigationCoverLayout(
             "Profile",
             coverHeight: 250
         ) {
@@ -417,7 +413,7 @@ struct SettingsView: View {
     @State private var hasUnsavedChanges = false
     
     var body: some View {
-        NavigationListLayoutView("Settings") {
+        NavigationListLayout("Settings") {
             LazyVStack(spacing: 0) {
                 SettingsRow(title: "Notifications", action: {})
                 SettingsRow(title: "Privacy", action: {})
